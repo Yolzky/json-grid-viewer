@@ -24,7 +24,7 @@
     </header>
 
     <main class="workspace">
-      <section class="panel editor-panel" aria-labelledby="editor-heading">
+      <section id="editor-panel" class="panel editor-panel" aria-labelledby="editor-heading">
         <div class="panel-header">
           <div>
             <span class="eyebrow">ENTRADA</span>
@@ -57,6 +57,10 @@
         </div>
         <p id="error-message" class="error-message" role="alert" hidden></p>
       </section>
+
+      <div id="panel-divider" class="panel-divider" role="separator" tabindex="0"
+        aria-label="Cambiar ancho de los paneles" aria-orientation="vertical" aria-controls="editor-panel"
+        aria-valuemin="310" aria-valuenow="310" aria-valuemax="310"></div>
 
       <section class="panel viewer-panel" aria-labelledby="viewer-heading">
         <div class="panel-header">

@@ -14,6 +14,7 @@ También puedes:
 - Formatear el documento.
 - Ver colores de sintaxis en el editor y hacer clic en una fila para resaltar su ubicación en el JSON. Si editas el documento, vuelve a construir la tabla antes de seleccionar una fila.
 - Restaurar los datos de ejemplo.
+- Arrastrar el separador entre los paneles para cambiar su ancho. También puedes enfocarlo y usar las flechas del teclado.
 - Desplazarte horizontal y verticalmente dentro de cada panel sin superar la pantalla.
 - Usar la aplicación en pantallas móviles.
 - Buscar con `Ctrl+F` dentro del editor o de la tabla según el panel que tenga el foco. Usa `Enter`/`Shift+Enter` para recorrer resultados y `Escape` para cerrar.

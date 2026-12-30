@@ -59,14 +59,16 @@ function findSourceRange(path) {
   }
 
   while (stack.length) {
-    while (/\\s/.test(sourceText[position] || "") && position < sourceText.length) position++;
     const frame = stack[stack.length - 1];
-    const char = sourceText[position];
-
     if (frame.state === "done") {
       stack.pop();
       if (frame.selected) result = { start: frame.start, end: position };
-    } else if (frame.type === "object" && frame.state === "key") {
+      continue;
+    }
+    while (/\\s/.test(sourceText[position] || "") && position < sourceText.length) position++;
+    const char = sourceText[position];
+
+    if (frame.type === "object" && frame.state === "key") {
       if (char === "}") {
         position++;
         frame.state = "done";
@@ -79,7 +81,7 @@ function findSourceRange(path) {
       position++;
       frame.state = "value";
     } else if (frame.state === "separator") {
-      if (char === "," ) {
+      if (char === ",") {
         position++;
         frame.state = frame.type === "object" ? "key" : "value";
       } else {
@@ -212,6 +214,11 @@ const gridLoader = document.querySelector("#grid-loader");
 const loaderDetail = document.querySelector("#loader-detail");
 const editorPanel = document.querySelector(".editor-panel");
 const viewerPanel = document.querySelector(".viewer-panel");
+const workspace = document.querySelector(".workspace");
+const panelDivider = document.querySelector("#panel-divider");
+
+const MIN_EDITOR_WIDTH = 310;
+const MIN_VIEWER_WIDTH = 420;
 
 let worker = null;
 let workerUrl = null;
@@ -262,6 +269,7 @@ function updateHighlight() {
   const parts = [];
 
   function appendPart(start, end, className = "") {
+    if (start === end) return;
     const boundaries = [start];
     if (selectedRange) {
       if (selectedRange.start > start && selectedRange.start < end) boundaries.push(selectedRange.start);
@@ -585,6 +593,58 @@ function setAllDetails(expanded) {
   }
 }
 
+function getPanelWidths() {
+  const editor = editorPanel.getBoundingClientRect().width;
+  const viewer = viewerPanel.getBoundingClientRect().width;
+  const divider = panelDivider.getBoundingClientRect().width;
+  return { editor, total: editor + viewer + divider, maxEditor: editor + viewer - MIN_VIEWER_WIDTH };
+}
+
+function updateDividerValues() {
+  if (!panelDivider.getClientRects().length) return;
+  const { editor, maxEditor } = getPanelWidths();
+  panelDivider.setAttribute("aria-valuemax", String(Math.round(maxEditor)));
+  panelDivider.setAttribute("aria-valuenow", String(Math.round(editor)));
+  panelDivider.setAttribute("aria-valuetext", `${Math.round(editor)} píxeles para el editor`);
+}
+
+function setEditorWidth(width) {
+  const { total, maxEditor } = getPanelWidths();
+  const clamped = Math.max(MIN_EDITOR_WIDTH, Math.min(width, maxEditor));
+  workspace.style.setProperty("--editor-width", `${clamped / total * 100}%`);
+  updateDividerValues();
+  syncEditorScroll();
+}
+
+let dividerDrag = null;
+panelDivider.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  event.preventDefault();
+  panelDivider.focus();
+  dividerDrag = { pointerId: event.pointerId, startX: event.clientX, startWidth: getPanelWidths().editor };
+  panelDivider.setPointerCapture(event.pointerId);
+  document.body.classList.add("is-resizing");
+});
+panelDivider.addEventListener("pointermove", (event) => {
+  if (!dividerDrag || event.pointerId !== dividerDrag.pointerId) return;
+  setEditorWidth(dividerDrag.startWidth + event.clientX - dividerDrag.startX);
+});
+panelDivider.addEventListener("lostpointercapture", () => {
+  dividerDrag = null;
+  document.body.classList.remove("is-resizing");
+});
+panelDivider.addEventListener("keydown", (event) => {
+  const { editor, maxEditor } = getPanelWidths();
+  let width;
+  if (event.key === "ArrowLeft") width = editor - 20;
+  else if (event.key === "ArrowRight") width = editor + 20;
+  else if (event.key === "Home") width = MIN_EDITOR_WIDTH;
+  else if (event.key === "End") width = maxEditor;
+  else return;
+  event.preventDefault();
+  setEditorWidth(width);
+});
+
 input.addEventListener("input", markDirty);
 input.addEventListener("scroll", syncEditorScroll);
 input.addEventListener("keydown", (event) => {
@@ -593,7 +653,11 @@ input.addEventListener("keydown", (event) => {
   input.setRangeText("  ", input.selectionStart, input.selectionEnd, "end");
   markDirty();
 });
-window.addEventListener("resize", updateLineNumbers);
+window.addEventListener("resize", () => {
+  updateDividerValues();
+  syncEditorScroll();
+});
+updateDividerValues();
 
 buildButton.addEventListener("click", buildGrid);
 cancelButton.addEventListener("click", cancelBuild);
