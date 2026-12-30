@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Visualizador ligero de JSON con tablas expandibles.">
+    <title>JSON Grid Viewer</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">{ }</span>
+        <div>
+          <h1>JSON Grid Viewer</h1>
+          <p>Explora datos complejos en tablas simples</p>
+        </div>
+      </div>
+      <label class="file-button" for="file-input">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+        Abrir archivo
+      </label>
+      <input id="file-input" type="file" accept=".json,application/json" hidden>
+    </header>
+
+    <main class="workspace">
+      <section class="panel editor-panel" aria-labelledby="editor-heading">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">ENTRADA</span>
+            <h2 id="editor-heading">Documento JSON</h2>
+          </div>
+          <div class="editor-actions">
+            <button id="format-button" class="text-button" type="button">Formatear</button>
+            <button id="example-button" class="text-button" type="button">Ejemplo</button>
+          </div>
+        </div>
+        <div id="json-search" class="local-search" role="search" hidden>
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="json-search-input" type="search" placeholder="Buscar en JSON" aria-label="Buscar en JSON">
+          <span id="json-search-count" class="search-count">0 / 0</span>
+          <button class="search-nav" type="button" data-search-previous="json" aria-label="Resultado anterior">↑</button>
+          <button class="search-nav" type="button" data-search-next="json" aria-label="Resultado siguiente">↓</button>
+          <button class="search-close" type="button" data-search-close="json" aria-label="Cerrar buscador">×</button>
+        </div>
+        <div class="editor-wrap">
+          <div id="line-numbers" class="line-numbers" aria-hidden="true">1</div>
+          <div id="json-highlight" class="json-highlight" aria-hidden="true"><pre></pre></div>
+          <textarea id="json-input" aria-label="Editor de JSON" spellcheck="false"></textarea>
+        </div>
+        <div class="editor-footer">
+          <span id="status" class="status status-valid">
+            <span class="status-dot"></span>
+            JSON válido
+          </span>
+          <span id="document-size">0 caracteres</span>
+        </div>
+        <p id="error-message" class="error-message" role="alert" hidden></p>
+      </section>
+
+      <section class="panel viewer-panel" aria-labelledby="viewer-heading">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">SALIDA</span>
+            <h2 id="viewer-heading">Vista de tabla</h2>
+          </div>
+          <div class="viewer-actions">
+            <button id="build-button" class="primary-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>
+              Construir tabla
+            </button>
+            <button id="cancel-button" class="danger-button" type="button" hidden>Detener</button>
+            <button id="collapse-button" class="icon-button" type="button" title="Contraer todo" aria-label="Contraer todo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <button id="expand-button" class="icon-button" type="button" title="Expandir todo" aria-label="Expandir todo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="grid-search" class="local-search" role="search" hidden>
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="grid-search-input" type="search" placeholder="Buscar en tabla" aria-label="Buscar en tabla">
+          <span id="grid-search-count" class="search-count">0 / 0</span>
+          <button class="search-nav" type="button" data-search-previous="grid" aria-label="Resultado anterior">↑</button>
+          <button class="search-nav" type="button" data-search-next="grid" aria-label="Resultado siguiente">↓</button>
+          <button class="search-close" type="button" data-search-close="grid" aria-label="Cerrar buscador">×</button>
+        </div>
+        <div id="table-shell" class="table-shell">
+          <div id="table-container" class="table-container" tabindex="0" aria-live="polite"></div>
+          <div id="grid-loader" class="grid-loader" role="status" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <strong>Procesando JSON</strong>
+            <span id="loader-detail">Preparando los datos…</span>
+          </div>
+        </div>
+        <div class="viewer-footer">
+          <span><i class="legend-dot object-dot"></i>Objeto</span>
+          <span><i class="legend-dot array-dot"></i>Arreglo</span>
+          <span class="hint">Haz clic en una fila para localizarla en el JSON</span>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
